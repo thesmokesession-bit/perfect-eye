@@ -748,9 +748,13 @@ void ps5LastWords(const char *fmt, ...)
 	stack_scan("last words from");
 }
 
+/* Registered first, so it runs last: every save and shutdown has happened. The title ends here
+ * the way the home screen ends it, by SIGKILL: what exit() does after its handlers ended in
+ * signal 12 (SIGSYS) and the system's error box every time Exit Game was picked (1.4.0). */
 static void on_exit_report(void)
 {
 	stack_scan("exit() handlers done");
+	kill(getpid(), SIGKILL);
 }
 
 /* exit() and _exit() as everything in the title calls them (link-title.sh wraps both): said
