@@ -1,5 +1,17 @@
 # Update notes
 
+## 1.4.1 (2026-11-28)
+
+- **No more error when you quit.** Picking Exit Game saved everything and then made the PS5 show an
+  error box every time. The game now closes cleanly, the same way it does when you close it from
+  the home screen.
+- **Perfect Dark uses the Xbox 360 version by itself.** With your Xbox 360 copy of Perfect Dark in
+  `added-content/`, Xbox 360 Look now comes on without a trip to PS5 Settings. If you turned it off
+  yourself, it stays off.
+- **The game says which graphics it's using.** When a game starts without its Xbox 360 version, a
+  notification says it's using the N64 graphics (and which texture pack, if any) and where the
+  Xbox 360 copy goes for HD.
+
 ## 1.4.0 (2026-11-24)
 
 - **Sounds from the controller's speaker.** The DualSense's own speaker plays a tick when you use

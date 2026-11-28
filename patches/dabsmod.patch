@@ -4468,7 +4468,7 @@ index 88588d034..d3b8aba2d 100644
  		return gdl;
  	}
 diff --git a/port/src/main.c b/port/src/main.c
-index 52d3fdc46..2806758d2 100644
+index 52d3fdc46..017b56af2 100644
 --- a/port/src/main.c
 +++ b/port/src/main.c
 @@ -4,6 +4,7 @@
@@ -4538,7 +4538,19 @@ index 52d3fdc46..2806758d2 100644
  	modloaderInit();
  
  	g_ValidGbcRomFound = romdataCheckGbcRom();
-@@ -371,6 +401,10 @@ int main(int argc, const char **argv)
+@@ -307,6 +337,11 @@ int main(int argc, const char **argv)
+ 	// netplay: --host/--connect open their socket once the mods are mounted
+ 	if (g_NetMode != NETMODE_NONE) netSessionInit();
+ 
++#ifdef PLATFORM_PS5
++	// the Xbox 360 look by itself when its copy is there, or a word on which graphics these are
++	{ extern void ps5GraphicsAtStart(void); ps5GraphicsAtStart(); }
++#endif
++
+ 	atexit(cleanup);
+ 
+ 	bootCreateSched();
+@@ -371,6 +406,10 @@ int main(int argc, const char **argv)
  		g_FixedStep = fps < 30 ? 30 : fps > 240 ? 240 : fps;
  	}
  	g_ExitFrame = sysArgGetInt("--exit-frame", 0);
@@ -4549,7 +4561,7 @@ index 52d3fdc46..2806758d2 100644
  	g_StateHashEvery = sysArgGetInt("--state-hash", 0);
  	g_ShotFrame = sysArgGetInt("--screenshot-frame", 0);
  	g_AlarmAtFrame = sysArgGetInt("--alarm-at", 0);
-@@ -437,6 +471,12 @@ int main(int argc, const char **argv)
+@@ -437,6 +476,12 @@ int main(int argc, const char **argv)
  		}
  	}
  
@@ -5496,7 +5508,7 @@ index e743746e0..ba503992d 100644
  	{ MENUITEMTYPE_SELECTABLE, 0, MENUITEMFLAG_SELECTABLE_OPENSDIALOG, L_MPMENU_031, 0, (void *)&g_MpCharacterMenuDialog }, // "Character"
  	{ MENUITEMTYPE_SELECTABLE, 0, MENUITEMFLAG_SELECTABLE_OPENSDIALOG, L_MPMENU_033, 0, (void *)&g_MpControlMenuDialog }, // "Control"
 diff --git a/port/src/optionsmenu.c b/port/src/optionsmenu.c
-index 76cceaa09..b65301441 100644
+index 76cceaa09..0c1ebf966 100644
 --- a/port/src/optionsmenu.c
 +++ b/port/src/optionsmenu.c
 @@ -445,7 +445,7 @@ struct menuitem g_ExtendedStickMenuItems[] = {
@@ -5590,7 +5602,7 @@ index 76cceaa09..b65301441 100644
   */
  static MenuItemHandlerResult menuhandlerGePlusLocked(s32 operation, struct menuitem *item, union handlerdata *data)
  {
-@@ -7928,7 +7933,268 @@ struct menudialogdef g_ExtendedAdvancedMenuDialog = {
+@@ -7928,7 +7933,312 @@ struct menudialogdef g_ExtendedAdvancedMenuDialog = {
  	NULL,
  };
  
@@ -5601,6 +5613,7 @@ index 76cceaa09..b65301441 100644
 + * PS5. Display mode, texture pack, gyro and adaptive triggers.
 + */
 +s32 g_Ps5SetupDone = 0; // Ps5.SetupDone
++s32 g_Ps5XblaChosen = 0; // Ps5.XblaLookChosen: the player set Xbox 360 Look themselves
 +
 +static char *menutextPs5SetupNote(struct menuitem *item)
 +{
@@ -5695,6 +5708,7 @@ index 76cceaa09..b65301441 100644
 +		return xblaSwitchGetEnabled();
 +	case MENUOP_SET:
 +		xblaSwitchSetEnabled(data->checkbox.value);
++		g_Ps5XblaChosen = 1;
 +		break;
 +	}
 +
@@ -5842,6 +5856,48 @@ index 76cceaa09..b65301441 100644
 +PD_CONSTRUCTOR static void ps5SetupConfigInit(void)
 +{
 +	configRegisterInt("Ps5.SetupDone", &g_Ps5SetupDone, 0, 1);
++	configRegisterInt("Ps5.XblaLookChosen", &g_Ps5XblaChosen, 0, 1);
++}
++
++/**
++ * At startup, after pd.ini: the Xbox 360 copy is used by itself when it is
++ * there and the player never set Xbox 360 Look (it used to wait for them to
++ * find the box), and a notification says which graphics the game is using
++ * when they are not the HD ones (the owner, 1.4.1). The GoldenEye tile's HD
++ * levels already come on by themselves with GoldenEye's Xbox 360 copy.
++ */
++void ps5GraphicsAtStart(void)
++{
++	extern s32 g_Ps5BootGoldenEye;
++	extern void ps5Notify(const char *fmt, ...);
++	const s32 pack = texpackGetSelectedPack();
++	char with[96] = "";
++
++	if (pack >= 0) {
++		snprintf(with, sizeof(with), " with the %s textures", texpackGetPackName(pack));
++	}
++
++	if (g_Ps5BootGoldenEye) {
++		if (!gebeanIsAvailable()) {
++			ps5Notify("GoldenEye is using the N64 graphics%s. For HD, put your Xbox 360 copy of GoldenEye in the added-content folder.", with);
++		}
++		return;
++	}
++
++	if (xblaImportIsAvailable() && !g_Ps5XblaChosen && !xblaSwitchGetEnabled()) {
++		xblaSwitchSetEnabled(1);
++		sysLogPrintf(LOG_NOTE, "PS5: Xbox 360 Look on by itself: the Xbox 360 copy is in added-content");
++	}
++
++	if (xblaSwitchGetEnabled()) {
++		return;
++	}
++
++	if (xblaImportIsAvailable()) {
++		ps5Notify("Perfect Dark is using the N64 graphics%s. Xbox 360 Look is off in PS5 Settings.", with);
++	} else {
++		ps5Notify("Perfect Dark is using the N64 graphics%s. For HD, put your Xbox 360 copy of Perfect Dark in the added-content folder.", with);
++	}
 +}
 +#endif
 +

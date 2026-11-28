@@ -103,8 +103,8 @@ goes in it, and the N64 ROM stays where it is: the game needs both.
   GoldenEye then uses that version's HD levels, characters, guns, props, skies and folder screens.
 - **Perfect Dark (Xbox 360) → `PPSA64007/added-content/`.** The package file as it comes off an
   Xbox 360 (a 42-character name starting `4287CC74`), or an archive named `Perfect Dark XBLA.7z`
-  or `Perfect Dark XBLA.zip`. Then turn on **Xbox 360 Look** on the PS5 Settings page (Extended
-  Options → PS5). Perfect Dark gets that release's HD models, textures, rooms, font and explosions.
+  or `Perfect Dark XBLA.zip`. **Xbox 360 Look** (PS5 Settings, Extended Options → PS5) comes on by
+  itself once it's there. Perfect Dark gets that release's HD models, textures, rooms, font and explosions.
   Put a second copy in `PPSA64008/added-content/` as well: the GoldenEye tile's pop-up menus take
   their HD font from it, and without it their text is the N64's, blocky at 4K. Each tile can only
   read its own folder.
@@ -156,7 +156,9 @@ under **Options → Extended Options → Texture Packs**.
 - **Get Mods and Maps** under **Perfect Dark Mods**: downloads mods and Combat Simulator maps
   straight into `mods/`. The list is `assets/mod-catalogue.txt`, read from the `ps5-dev` release.
 - **Xbox 360 Look** on the PS5 Settings page: the Xbox Live Arcade release's models, textures and
-  rooms, once your own copy of its package is in `added-content/` (see [HD textures](#hd-textures)).
+  rooms, on by itself once your own copy of its package is in `added-content/` (see
+  [HD textures](#hd-textures)). Without one, a notification at the start says the game is using the
+  N64 graphics.
 - **Faster HD texture loading:** four decode threads and a 1.5 GB store of decoded textures
   (`Mod.TexturePackCacheMB`).
 - **A shader cache** built on a PC (`vulkan-shaders.bin`), so the first visit to each level
